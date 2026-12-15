@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7357f6">
+  <title>PictTwoPDF - Foto ke PDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="PictTwoPDF">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h7l5 5v15H7a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z"/><path d="M14 2v6h6M8 17l2.5-3 2 2 2.5-3 2.5 4"/><circle cx="9" cy="10" r="1.2"/></svg>
+        </span>
+        <span>Pict<span>Two</span>PDF</span>
+      </a>
+
+      <nav class="nav">
+        <button class="nav-item active" type="button" data-i18n="navHome">
+          <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
+          Beranda
+        </button>
+        <button class="nav-item" type="button" id="historyButton" data-i18n="navHistory">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+          Riwayat
+        </button>
+      </nav>
+
+      <button class="premium-card" type="button" id="upgradeButton">
+        <div class="crown"><svg viewBox="0 0 24 24"><path d="m3 7 4 4 5-7 5 7 4-4-2 10H5Z"/></svg></div>
+        <strong data-i18n="upgradeTitle">Tingkatkan Plan</strong>
+        <small data-i18n="upgradeText">Pilih paket premium</small>
+        <span class="pro-pill">PRO</span>
+      </button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" data-i18n="eyebrow">Konverter Dokumen</p>
+          <h1 data-i18n="pageTitle">Foto ke PDF</h1>
+        </div>
+        <div class="top-actions">
+          <select class="compact-select" id="languageSelect" aria-label="Bahasa">
+            <option value="id">ID</option>
+            <option value="en">EN</option>
+            <option value="ko">KR</option>
+          </select>
+          <button class="top-upgrade" type="button" id="topUpgradeButton" data-i18n="buyPremium">Beli Premium</button>
+          <button class="icon-button" type="button" id="themeButton" title="Ganti tema" aria-label="Ganti tema">
+            <svg viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <div class="editor-column">
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            <div class="upload-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg>
+            </div>
+            <h2>Tambah Foto</h2>
+            <p>Seret foto ke sini atau pilih dari perangkat</p>
+            <button class="primary-button" type="button" id="selectButton">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              Pilih Foto
+            </button>
+            <small>JPG, PNG atau WEBP · Maks. 50 MB per foto</small>
+          </div>
+
+          <div class="images-panel" id="imagesPanel" hidden>
+            <div class="panel-heading">
+              <div>
+                <h3>Foto Dipilih</h3>
+                <span id="imageCount">0 foto</span>
+              </div>
+              <button class="text-button" type="button" id="clearButton">Hapus semua</button>
+            </div>
+            <div class="image-grid" id="imageGrid"></div>
+            <button class="add-more" type="button" id="addMoreButton">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              Tambah Foto
+            </button>
+          </div>
+        </div>
+
+        <aside class="settings-column">
+          <div class="settings-card">
+            <div class="settings-title">
+              <h3>Pengaturan PDF</h3>
+            </div>
+
+            <div class="field">
+              <label>Nama file</label>
+              <input type="text" id="fileName" value="dokumen-foto" spellcheck="false">
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label>Ukuran kertas</label>
+                <select id="pageSize">
+                  <option value="a4">A4</option>
+                  <option value="letter">Letter</option>
+                  <option value="legal">Legal</option>
+                  <option value="a3">A3</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Orientasi</label>
+                <select id="orientation">
+                  <option value="portrait">Portrait</option>
+                  <option value="landscape">Landscape</option>
+                  <option value="auto">Otomatis</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Mode halaman</label>
+              <div class="segment" id="fitMode">
+                <button class="active" type="button" data-fit="fit">Pasan</button>
+                <button type="button" data-fit="fill">Isi</button>
+                <button type="button" data-fit="original">Asli</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="marginRange">Margin</label>
+                <span id="marginValue">10 mm</span>
+              </div>
+              <input type="range" id="marginRange" min="0" max="30" value="10">
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="qualityRange">Kualitas</label>
+                <span id="qualityValue">90%</span>
+              </div>
+              <input type="range" id="qualityRange" min="40" max="100" value="90">
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <strong>Hitam putih</strong>
+                <small>Konversi semua foto</small>
+              </div>
+              <label class="switch"><input type="checkbox" id="grayscale"><span></span></label>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <strong>Nomor halaman</strong>
+                <small>Tampilkan di bagian bawah</small>
+              </div>
+              <label class="switch"><input type="checkbox" id="pageNumbers" checked><span></span></label>
+            </div>
+
+            <button class="generate-button" type="button" id="generateButton" disabled>
+              <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+              <span>Buat PDF</span>
+            </button>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="pricingModal" hidden>
+    <section class="pricing-modal" role="dialog" aria-modal="true" aria-labelledby="pricingTitle">
+      <button class="modal-close" type="button" id="closePricing" aria-label="Tutup">&times;</button>
+      <div class="pricing-head">
+        <p data-i18n="pricingEyebrow">PILIH LANGGANAN</p>
+        <h2 id="pricingTitle" data-i18n="pricingTitle">Paket untuk setiap kebutuhan</h2>
+      </div>
+
+      <div class="billing-toggle" id="billingToggle">
+        <button class="active" type="button" data-period="monthly" data-i18n="monthly">Bulanan</button>
+        <button type="button" data-period="yearly"><span data-i18n="yearly">Tahunan</span> <em data-i18n="save">Hem 40%</em></button>
+      </div>
+
+      <div class="plan-grid" id="planGrid"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="checkoutModal" hidden>
+    <section class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+      <button class="modal-close" type="button" id="closeCheckout" aria-label="Tutup">&times;</button>
+      <div id="checkoutContent"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="historyModal" hidden>
+    <section class="history-modal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <button class="modal-close" type="button" id="closeHistory" aria-label="Tutup">&times;</button>
+      <div class="history-head">
+        <p data-i18n="historyEyebrow">ARSIP PDF</p>
+        <h2 id="historyTitle" data-i18n="historyTitle">Riwayat PDF</h2>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
